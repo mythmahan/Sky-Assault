@@ -9,6 +9,7 @@ rm -rf build dist
 
 pyinstaller --noconfirm --clean --windowed \
   --name "Sky Assault" \
+  --icon "assets/images/sky_assault_icon.icns" \
   --add-data "assets:assets" \
   --add-data "saves:saves" \
   --collect-all pygame \

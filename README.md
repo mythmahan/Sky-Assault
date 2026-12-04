@@ -1,6 +1,6 @@
 # SKY ASSAULT
 
-A self-contained, original 8-bit-inspired vertical arcade shooter built with Python and Pygame. It uses procedurally drawn sprites and generated sound effects; no third-party game art or audio is required.
+A self-contained, original 8-bit-inspired 16:9 vertical arcade shooter built with Python and Pygame. It uses procedurally drawn sprites and generated sound effects; no third-party game art or audio is required.
 
 ## Features
 
@@ -14,6 +14,7 @@ A self-contained, original 8-bit-inspired vertical arcade shooter built with Pyt
 - Difficulty-scaled aim assist and homing auto-aim: both are completely disabled in Easy, then become progressively stronger in Medium, Hard, and Iran Mode.
 - Survival score bonuses are awarded every five seconds, so evading enemies is a valid way to build score.
 - Scrolling ocean, islands, pixel-inspired sprites, arcade colors, and subtle CRT scanlines.
+- Native 1280×720 (16:9) logical resolution with aspect-ratio-preserving window/fullscreen scaling.
 - Delta-time movement and a 60 FPS frame cap.
 
 ## Requirements
@@ -83,6 +84,7 @@ SkyAssault/
 │   ├── images/
 │   └── sounds/
 ├── src/
+│   ├── ai_engine.py
 │   ├── audio.py
 │   ├── bullets.py
 │   ├── bosses.py
@@ -94,6 +96,8 @@ SkyAssault/
 │   ├── menu.py
 │   ├── pickups.py
 │   └── player.py
+├── tests/
+│   └── test_ai_engine.py
 └── saves/
     └── highscore.json
 ```
@@ -138,8 +142,8 @@ Choose **ARCADE MODE** or **LEVEL MODE (10 STAGES)** from the main menu, then se
 ## Fullscreen and window sizing
 
 Press **F11** or **Alt+Enter** at any time to toggle fullscreen. The game renders
-at its classic 960×720 logical resolution and scales proportionally to fit the
-window or display, preserving the original 4:3 arcade composition. In windowed
+at its native 1280×720 logical resolution and scales proportionally to fit the
+window or display, preserving the 16:9 arcade composition. In windowed
 mode, the window can be resized; unused space is letterboxed rather than
 stretching sprites or the HUD.
 
@@ -150,3 +154,34 @@ See [BUILDING.md](BUILDING.md) for the complete packaging instructions. Run
 `build_windows.bat` on Windows to create
 `dist\SkyAssault\SkyAssault.exe`. Build each format on its target operating
 system; PyInstaller does not cross-compile macOS and Windows applications.
+
+
+## Targeting balance
+Player and enemy targeting scale in opposite directions:
+- Easy: strongest player aim assist/auto-aim; enemy aim is very weak.
+- Medium: moderate assistance for both sides.
+- Hard: weak player assistance; strong enemy predictive aim and projectile tracking.
+- Iran Mode: minimal player assistance; strongest enemy predictive aim and tracking.
+- In both Arcade and Campaign, later stages reduce player assistance and increase enemy targeting strength.
+
+## Pixel-art title screen
+
+On launch, the game opens with a 16:9 animated pixel-art title screen using `assets/images/sky_assault_logo.png`. The intro animation runs for approximately 6.5 seconds and then remains on screen until **START** is clicked (or Enter/Space is pressed). It does not launch a game automatically; START opens the existing main menu, where Arcade or Level Mode can be selected. The main menu shows `DEV: MythMahan` and `v1.1.3` in its lower-right corner; clicking the developer credit opens the GitHub profile. The square pixel-art cover is used as the application icon, including packaged Windows and macOS builds.
+
+The intro and main menu retain the requested developer credit and displayed version `1.1.3`.
+
+## Tactical AI director (v1.1.12)
+
+A shared offline steering director coordinates all active enemies. It resolves close-range crowding, maintains a clear spawn gap, and enforces the HUD-safe combat envelope after each enemy has run its own difficulty-specific movement. The system is procedural steering logic rather than a trained ML model, so it requires no network connection or additional package. Run its regression tests with `python -m unittest discover -s tests`.
+
+
+## Tactical AI (v1.1.13)
+
+The procedural AI director coordinates enemy spacing, safe spawn-lane selection, HUD/playfield limits, and edge recovery. Enemies that reach either side boundary are redirected toward the interior instead of remaining pinned against the clamp. This is lightweight local steering logic; it does not require an online service or ML model.
+
+## Gameplay logic audit (v1.1.14)
+
+Enemy projectiles now correctly recognize the ungrouped player sprite as a
+valid homing target. Enemy aim cones are enforced by difficulty, and AI edge
+recovery no longer accumulates extra inward velocity every frame. Run the
+expanded regression suite with `python -m unittest discover -s tests -v`.
