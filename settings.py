@@ -3,7 +3,7 @@ import os
 import sys
 from pathlib import Path
 
-WIDTH, HEIGHT = 960, 720
+WIDTH, HEIGHT = 1280, 720
 FPS = 60
 TITLE = "SKY ASSAULT"
 BG = (7, 18, 35)

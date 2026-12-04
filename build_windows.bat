@@ -11,6 +11,7 @@ if exist dist rmdir /s /q dist
 
 py -3.12 -m PyInstaller --noconfirm --clean --windowed ^
   --name SkyAssault ^
+  --icon "assets\images\sky_assault_icon.ico" ^
   --add-data "assets;assets" ^
   --add-data "saves;saves" ^
   --collect-all pygame ^
